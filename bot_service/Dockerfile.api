@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml .
+
+# Устанавливаем зависимости одной командой
+RUN pip install --no-cache-dir fastapi uvicorn aiogram celery redis httpx pydantic-settings python-jose[cryptography]
+
+COPY app/ app/
+COPY run_bot.py .
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]

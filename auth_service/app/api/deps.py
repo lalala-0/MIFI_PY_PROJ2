@@ -1,6 +1,5 @@
-from typing import Annotated
-
-from fastapi import Depends, Header
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import InvalidTokenError, TokenExpiredError
@@ -9,6 +8,8 @@ from app.db.session import get_db
 from app.repositories.users import UserRepository
 from app.schemas.user import UserPublic
 from app.usecases.auth import AuthUseCase
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
 
 async def get_user_repo(
@@ -24,28 +25,18 @@ async def get_auth_uc(
 
 
 async def get_current_user_id(
-    authorization: Annotated[str | None, Header(alias="Authorization")] = None
+    token: str = Depends(oauth2_scheme)
 ) -> int:
-    if not authorization:
-        raise InvalidTokenError("Missing authorization header")
-
-    parts = authorization.split()
-    if len(parts) != 2 or parts[0].lower() != "bearer":
-        raise InvalidTokenError("Invalid authorization header format. Expected 'Bearer <token>'")
-
-    token = parts[1]
-
     try:
         payload = decode_token(token)
         return int(payload["sub"])
-    except (InvalidTokenError, TokenExpiredError):
-        raise
-    except Exception as e:
-        raise InvalidTokenError(f"Token validation failed: {str(e)}") from e
+    except (InvalidTokenError, TokenExpiredError, Exception) as e:
+        raise HTTPException(status_code=401, detail="Invalid token") from e
 
 
 async def get_current_user(
+    token: str = Depends(oauth2_scheme),
     auth_uc: AuthUseCase = Depends(get_auth_uc),
-    user_id: int = Depends(get_current_user_id)
 ) -> UserPublic:
+    user_id = await get_current_user_id(token)
     return await auth_uc.get_profile(user_id)

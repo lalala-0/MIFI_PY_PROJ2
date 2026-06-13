@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application settings"""
+    """Настройки приложения для Auth Service"""
 
     # App config
     APP_NAME: str = "auth-service"
@@ -39,7 +39,7 @@ settings = Settings()
 
 if __name__ == "__main__":
     # Для отладки: выводим все настройки при запуске
-    print("App Settings:")
+    print("Auth Service Settings:")
     for key, value in settings.model_dump().items():
         print(f"{key}: {value}")
 

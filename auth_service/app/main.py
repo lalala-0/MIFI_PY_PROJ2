@@ -28,9 +28,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.APP_NAME,
         description="Сервис аутентификации и выдачи JWT токенов",
-        version="1.0.0",
         lifespan=lifespan,
-        docs_url="/docs"
     )
 
     # Глобальный обработчик наших исключений
@@ -43,7 +41,7 @@ def create_app() -> FastAPI:
         )
 
     # Подключаем роутеры
-    app.include_router(api_router, prefix="/api/v1")
+    app.include_router(api_router)
 
     # Health check
     @app.get("/health")

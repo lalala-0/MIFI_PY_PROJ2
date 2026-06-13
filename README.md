@@ -4,8 +4,8 @@
 
 Проект представляет собой распределённую систему из двух независимых сервисов:
 
-1. **Auth Service** (FastAPI) — отвечает за регистрацию, аутентификацию и выдачу JWT-токенов
-2. **Bot Service** (aiogram + Celery) — Telegram-бот для консультаций с LLM через OpenRouter
+1. **Auth Service** (FastAPI) — отвечает за регистрацию, аутентификацию и выдачу JWT-токенов ([auth_service readme](auth_service/README.md))
+2. **Bot Service** (aiogram + Celery) — Telegram-бот для консультаций с LLM через OpenRouter ([bot_service readme](bot_service/README.md))
 
 Ключевая идея: бот не знает о пользователях и паролях, он доверяет только JWT-токену, выданному Auth Service.
 
@@ -88,7 +88,7 @@ docker-compose up -d --build
 - Bot Service Health: http://localhost:8001/health
 - RabbitMQ UI: http://localhost:15672 (guest/guest)
 
-![Запущенные контейнеры](docker.png)
+![Запущенные контейнеры](imgs/docker.png)
 
 ### 4. Локальный запуск (без Docker)
 
@@ -193,3 +193,5 @@ python-final-project/
 ![alt text](imgs/queues.png)
 
 ![alt text](imgs/consumers.png)
+
+
